@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>💕 A Very Important Question</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ── RESET & VARIABLES ───────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --pink:        #ff4d8d;
+      --pink-dark:   #e6306f;
+      --pink-soft:   #ff80ab;
+      --pink-pale:   #ffc2d9;
+      --bg:          #ffe6f0;
+      --white:       #ffffff;
+      --text:        #333333;
+      --muted:       #999999;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ── PAGES ───────────────────────────────────── */
+    .page {
+      display: none;
+      min-height: 100vh;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      position: relative;
+    }
+    .page.active {
+      display: flex;
+      animation: fadeUp .55s ease both;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── CARD ────────────────────────────────────── */
+    .card {
+      background: var(--white);
+      border-radius: 32px;
+      padding: 3rem 3.5rem;
+      max-width: 500px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 12px 48px rgba(255,77,141,.18), 0 0 0 1.5px rgba(255,77,141,.08);
+      position: relative;
+      z-index: 2;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 32px;
+      background: radial-gradient(ellipse at 20% 10%, rgba(255,128,171,.12) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    @media (max-width:480px) {
+      .card { padding: 2rem 1.4rem; border-radius: 24px; }
+    }
+
+    /* ── TYPOGRAPHY ──────────────────────────────── */
+    .headline {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 6vw, 2.8rem);
+      color: var(--pink);
+      line-height: 1.15;
+      margin-bottom: .4rem;
+    }
+    .headline em { font-style: italic; color: var(--pink-soft); }
+    .sub {
+      font-size: .97rem;
+      color: var(--muted);
+      font-weight: 300;
+      margin-bottom: 1.8rem;
+      line-height: 1.6;
+    }
+    .emoji-big {
+      font-size: 3.6rem;
+      display: block;
+      margin-bottom: .9rem;
+      animation: bob 2.4s ease-in-out infinite;
+    }
+    @keyframes bob {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-10px); }
+    }
+
+    /* ── BUTTONS ─────────────────────────────────── */
+    .btn-row {
+      display: flex;
+      gap: .9rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 1.6rem;
+    }
+    .btn {
+      padding: .85rem 2.2rem;
+      border: none;
+      border-radius: 50px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform .25s ease, box-shadow .25s ease;
+      position: relative;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn:hover { transform: translateY(-3px) scale(1.05); }
+
+    .btn-pink {
+      background: linear-gradient(135deg, var(--pink), var(--pink-soft));
+      color: #fff;
+      box-shadow: 0 5px 22px rgba(255,77,141,.38);
+    }
+    .btn-pink:hover { box-shadow: 0 9px 28px rgba(255,77,141,.55); }
+
+    .btn-outline {
+      background: var(--white);
+      color: var(--pink);
+      border: 2px solid var(--pink-pale);
+      box-shadow: 0 4px 14px rgba(255,77,141,.10);
+    }
+    .btn-outline:hover { background: #fff5f9; border-color: var(--pink-soft); }
+
+    /* ── FLOATING HEARTS BG ──────────────────────── */
+    .hearts-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .hrt {
+      position: absolute;
+      bottom: -60px;
+      opacity: 0;
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(0) rotate(0deg) scale(.7); opacity:0; }
+      8%   { opacity: .6; }
+      92%  { opacity: .25; }
+      100% { transform: translateY(-115vh) rotate(380deg) scale(1.1); opacity:0; }
+    }
+
+    /* ── PAGE 1: YES celebration overlay ────────── */
+    #yes-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      background: linear-gradient(135deg, #ff4d8d, #ff80ab, #ffc2d9, #ff4d8d);
+      background-size: 300% 300%;
+      animation: gradShift 3s ease infinite;
+    }
+    #yes-overlay.show { display: flex; animation: gradShift 3s ease infinite, overlayIn .4s ease both; }
+    @keyframes overlayIn {
+      from { opacity:0; transform:scale(.92); }
+      to   { opacity:1; transform:scale(1); }
+    }
+    @keyframes gradShift {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .yes-big {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(4rem, 18vw, 9rem);
+      color: #fff;
+      line-height: 1;
+      text-shadow: 0 6px 40px rgba(0,0,0,.18);
+      animation: yesPop .5s cubic-bezier(.22,1.6,.36,1) both;
+    }
+    @keyframes yesPop {
+      0%   { transform: scale(0) rotate(-8deg); opacity:0; }
+      60%  { transform: scale(1.15) rotate(3deg); opacity:1; }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .yes-sub {
+      font-size: clamp(1.3rem, 4vw, 2rem);
+      color: rgba(255,255,255,.92);
+      margin-top: 1rem;
+      font-weight: 300;
+      letter-spacing: .02em;
+      animation: yesPop .55s .18s cubic-bezier(.22,1.6,.36,1) both;
+    }
+    .yes-hearts-rain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10000;
+      overflow: hidden;
+    }
+
+    /* ── PAGE 2: sad face ────────────────────────── */
+    .sad-face {
+      width: 150px; height: 150px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffe6f0, #ffc2d9);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 5.5rem;
+      margin: 1.1rem auto 1.4rem;
+      box-shadow: 0 4px 22px rgba(255,77,141,.15);
+      animation: sadBob 3s ease-in-out infinite;
+    }
+    @keyframes sadBob {
+      0%,100% { transform: translateY(0) rotate(-4deg); }
+      50%      { transform: translateY(-9px) rotate(4deg); }
+    }
+
+    /* ── EXPLOSION ───────────────────────────────── */
+    @keyframes explode {
+      0%   { transform: scale(1);   opacity: 1; }
+      45%  { transform: scale(3.2); opacity: .8; filter: blur(2px); }
+      100% { transform: scale(6);   opacity: 0; filter: blur(14px); }
+    }
+    .boom {
+      animation: explode .55s cubic-bezier(.4,.07,.2,.97) forwards !important;
+      background: linear-gradient(135deg,#ff4d4d,#ff9900) !important;
+      pointer-events: none !important;
+    }
+    @keyframes shake {
+      0%  { transform:translate(0,0); }
+      15% { transform:translate(-9px,5px); }
+      30% { transform:translate(9px,-7px); }
+      45% { transform:translate(-7px,9px); }
+      60% { transform:translate(7px,-5px); }
+      75% { transform:translate(-4px,3px); }
+      90% { transform:translate(3px,-2px); }
+      100%{ transform:translate(0,0); }
+    }
+    .shake { animation: shake .55s cubic-bezier(.4,.07,.2,.97) both; }
+
+    /* ── PAGE 3: animated bg blobs ───────────────── */
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(72px);
+      opacity: .32;
+      z-index: 0;
+      animation: blobDrift ease-in-out infinite alternate;
+    }
+    .b1 { width:420px;height:420px;background:#ff80ab;top:-110px;left:-110px;animation-duration:9s; }
+    .b2 { width:360px;height:360px;background:#ffc2d9;bottom:-90px;right:-90px;animation-duration:12s;animation-delay:-4s; }
+    .b3 { width:260px;height:260px;background:#ff4d8d;top:55%;left:58%;animation-duration:7s;animation-delay:-7s; }
+    @keyframes blobDrift {
+      from { transform:translate(0,0) scale(1); }
+      to   { transform:translate(28px,18px) scale(1.08); }
+    }
+
+    /* ── PAGE 3: stat pills ──────────────────────── */
+    .stats { display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap;margin:1.1rem 0; }
+    .pill {
+      background: var(--bg);
+      border: 1.5px solid var(--pink-pale);
+      border-radius: 50px;
+      padding: .38rem 1rem;
+      font-size: .8rem;
+      color: var(--pink);
+      font-weight: 500;
+    }
+    .tag {
+      display:inline-block;
+      background:var(--bg);
+      border:1.5px dashed var(--pink-pale);
+      color:var(--pink);
+      border-radius:50px;
+      padding:.4rem 1.3rem;
+      font-size:.82rem;
+      font-weight:500;
+    }
+    .divider {
+      width:40px;height:2px;
+      background:linear-gradient(to right,transparent,var(--pink-pale),transparent);
+      margin:1rem auto;
+    }
+    .back-link {
+      display:inline-block;
+      margin-top:1.4rem;
+      font-size:.84rem;
+      color:var(--pink-soft);
+      cursor:pointer;
+      text-decoration:underline;
+      transition:color .2s;
+    }
+    .back-link:hover { color:var(--pink); }
+
+    /* audio */
+    .audio-row { margin-top:1.5rem; display:flex; justify-content:center; flex-direction:column; align-items:center; gap:.5rem; }
+    audio { border-radius:50px; height:36px; width:220px; }
+    .audio-nudge { font-size:.78rem; color:var(--muted); display:none; }
+
+    /* page 2 quote */
+    .quote { font-family:'Playfair Display',serif; font-style:italic; font-size:.9rem; color:var(--pink-soft); margin-bottom:.4rem; }
+  </style>
+</head>
+<body>
+
+  <!-- ❤️ Floating hearts (shared) -->
+  <div class="hearts-canvas" id="hearts"></div>
+
+  <!-- ══════════════════════════════════════════════
+       PAGE 1 — Do you love me?
+  ══════════════════════════════════════════════ -->
+  <!-- YES celebration overlay -->
+  <div id="yes-overlay">
+    <div class="yes-hearts-rain" id="yes-hearts-rain"></div>
+    <div class="yes-big">YES!!! 💕</div>
+    <div class="yes-sub">I love youuu so much!! 🥰❤️🎉</div>
+  </div>
+
+  <div class="page active" id="page1">
+    <div class="card">
+      <span class="emoji-big">🥰</span>
+      <h1 class="headline">Do you <em>love</em> me?</h1>
+      <p class="sub">Think carefully before you answer… 👀</p>
+
+      <div class="btn-row">
+        <button class="btn btn-pink" id="yes-btn" onclick="youClickedYes()">Yes 💕</button>
+        <button class="btn btn-outline" onclick="goSure()">No 🙅</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       PAGE 2 — Are you sure?
+  ══════════════════════════════════════════════ -->
+  <div class="page" id="page2">
+    <div class="card" id="sure-card">
+      <h1 class="headline" style="font-size:clamp(1.8rem,5vw,2.5rem)">Are you <em>sure?</em> 🥺</h1>
+      <p class="sub">You might want to reconsider this life choice…</p>
+
+      <div class="sad-face" role="img" aria-label="Sad face">😢</div>
+
+      <p class="quote">"Every 'No' breaks a tiny heart."</p>
+      <p class="sub" style="margin-bottom:0">— Me, probably right now</p>
+
+      <div class="btn-row">
+        <button class="btn btn-outline" id="sure-yes-btn" onclick="goFinal()">Yes, I'm sure 😤</button>
+        <button class="btn btn-pink"    id="sure-no-btn"  onclick="explodeNo()">No wait, I lied 💕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       PAGE 3 — Final
+  ══════════════════════════════════════════════ -->
+  <div class="page" id="page3">
+    <!-- bg blobs -->
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+
+    <div class="card">
+      <span class="emoji-big">😔</span>
+      <h1 class="headline">I knew it.</h1>
+      <h2 class="headline" style="font-size:1.45rem;margin-bottom:.3rem">You <em>hate</em> me. 💔</h2>
+      <div class="divider"></div>
+      <p class="sub">
+        After all we've been through…<br>
+        all those pixels, all those dodges…<br>
+        <strong>this</strong> is how it ends. 🥀
+      </p>
+
+      <div class="stats">
+        <span class="pill">💔 Hearts broken: 1</span>
+        <span class="pill">🙅 Nos clicked: many</span>
+        <span class="pill">😭 Tears: a lot</span>
+      </div>
+
+      <span class="tag">certified heartbreaker 🎖️</span>
+
+      <div class="audio-row">
+        <audio id="bgAudio" controls loop>
+          <!--
+            Drop your audio file into the same folder and update the src below.
+            Example: <source src="audio.mp3" type="audio/mpeg" />
+            Or use a URL:
+          -->
+          <source src="https://video.xx.fbcdn.net/o1/v/t2/f2/m78/AQNGunyJ0p9inFLyAKaP_nnh_eecwr7gq5jqGqZceTaPoVGYhlkv3U7opxgYro93xTG6IF9eu-FD90Gg0C2mJZ0MSs9_utf7kYlIgpQ.mp4?_nc_cat=110&_nc_oc=AdrqrC5iudcTfDJlVX0lQRmVILfqg3HVLy3tVUyIuqU0TqiWSyrtCw2Sr6cETNCsljQ&_nc_sid=9ca052&_nc_ht=instagram.fykz2-1.fna.fbcdn.net&_nc_ohc=UtlBqEc883QQ7kNvwFg42w5&efg=eyJ2ZW5jb2RlX3RhZyI6ImlnLXhwdmRzLmNsaXBzLmMyLUMzLmRhc2hfbG5faGVhYWNfdmJyM19hdWRpbyIsInZpZGVvX2lkIjpudWxsLCJvaWxfdXJsZ2VuX2FwcF9pZCI6MTIxNzk4MTY0NDg3OTYyOCwiY2xpZW50X25hbWUiOiJpZyIsInhwdl9hc3NldF9pZCI6MTc4OTE0OTA5MzM0Mjc2NzUsImFzc2V0X2FnZV9kYXlzIjoyMywidmlfdXNlY2FzZV9pZCI6MTAwOTksImR1cmF0aW9uX3MiOjE3LCJiaXRyYXRlIjo1NjQ1NywidXJsZ2VuX3NvdXJjZSI6Ind3dyJ9&ccb=17-1&_nc_gid=_SBj6yZnw9v1nkXZF6lhrA&_nc_zt=28&_nc_ss=7a32e&oh=00_Af0hQ94OovpnYnAxqQl2f0I4F_h8Gs_2J8bspC_FUQPKOA&oe=69CF001B" type="audio/mpeg" />
+          Your browser doesn't support audio.
+        </audio>
+        <p class="audio-nudge" id="audio-nudge">🔇 Press play for the full dramatic experience.</p>
+      </div>
+
+      <span class="back-link" onclick="goBack()">← maybe i'll give you another chance 🙄</span>
+    </div>
+  </div>
+
+  <script>
+  /* ════════════════════════════════════════════════
+     FLOATING HEARTS
+  ════════════════════════════════════════════════ */
+  (function spawnHearts() {
+    const container = document.getElementById('hearts');
+    const emojis = ['💗','💖','💕','💓','❤️','🩷','💞','🌸'];
+    for (let i = 0; i < 18; i++) {
+      const el = document.createElement('span');
+      el.className = 'hrt';
+      el.textContent = emojis[Math.random() * emojis.length | 0];
+      el.style.left = Math.random() * 100 + '%';
+      el.style.fontSize = (.7 + Math.random() * 1.3) + 'rem';
+      const dur = 7 + Math.random() * 11;
+      el.style.animationDuration = dur + 's';
+      el.style.animationDelay = -(Math.random() * dur) + 's';
+      container.appendChild(el);
+    }
+  })();
+
+  /* ════════════════════════════════════════════════
+     PAGE SWITCHING
+  ════════════════════════════════════════════════ */
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    const page = document.getElementById(id);
+    page.classList.add('active');
+  }
+
+  function goSure()  { showPage('page2'); }
+  function goFinal() {
+    showPage('page3');
+    // Autoplay attempt
+    const audio = document.getElementById('bgAudio');
+    const p = audio.play();
+    if (p) p.catch(() => {
+      document.getElementById('audio-nudge').style.display = 'block';
+    });
+    // Falling emoji rain
+    startRain();
+  }
+  function goBack()  {
+    stopRain();
+    showPage('page1');
+  }
+
+  /* ════════════════════════════════════════════════
+     PAGE 1 — YES button dramatic celebration
+  ════════════════════════════════════════════════ */
+  function youClickedYes() {
+    const overlay = document.getElementById('yes-overlay');
+    overlay.classList.add('show');
+
+    // Burst hearts from the button
+    const btn = document.getElementById('yes-btn');
+    burstParticles(btn);
+
+    // Flood the overlay with falling hearts
+    const rain = document.getElementById('yes-hearts-rain');
+    const celebEmojis = ['💕','💖','💗','💓','❤️','🩷','💞','🌸','✨','🎉','💫'];
+    let dropped = 0;
+    function dropCelebHeart() {
+      if (dropped > 60) return;
+      dropped++;
+      const el = document.createElement('div');
+      el.style.cssText = `
+        position:absolute; top:-50px;
+        left:${Math.random()*100}%;
+        font-size:${1.2 + Math.random()*2}rem;
+        pointer-events:none;`;
+      el.textContent = celebEmojis[Math.random() * celebEmojis.length | 0];
+      rain.appendChild(el);
+      const dur = 1800 + Math.random() * 2400;
+      el.animate([
+        { transform:'translateY(0) rotate(0deg)', opacity:1 },
+        { transform:`translateY(110vh) rotate(${Math.random()>.5?260:-260}deg)`, opacity:0 }
+      ], { duration: dur, easing:'linear', fill:'forwards' });
+      setTimeout(() => el.remove(), dur);
+      setTimeout(dropCelebHeart, 80 + Math.random() * 120);
+    }
+    dropCelebHeart();
+  }
+
+  /* ════════════════════════════════════════════════
+     PAGE 2 — Explosion
+  ════════════════════════════════════════════════ */
+  function explodeNo() {
+    const btn = document.getElementById('sure-no-btn');
+    btn.classList.add('boom');
+
+    // Screen shake
+    document.getElementById('page2').classList.add('shake');
+
+    // Particle burst
+    burstParticles(btn);
+
+    // After boom, show tease then go back
+    setTimeout(() => {
+      const card = document.getElementById('sure-card');
+      card.innerHTML = `
+        <span class="emoji-big">😤</span>
+        <h1 class="headline">You pressed "No"<br><em>again.</em></h1>
+        <p class="sub">Bold. Redirecting you to reconsider... 👀</p>`;
+      setTimeout(() => {
+        document.getElementById('page2').classList.remove('shake');
+        showPage('page1');
+        // Restore sure page for next visit
+        setTimeout(restoreSurePage, 600);
+      }, 1800);
+    }, 580);
+  }
+
+  function restoreSurePage() {
+    document.getElementById('sure-card').innerHTML = `
+      <h1 class="headline" style="font-size:clamp(1.8rem,5vw,2.5rem)">Are you <em>sure?</em> 🥺</h1>
+      <p class="sub">You might want to reconsider this life choice…</p>
+      <div class="sad-face" role="img" aria-label="Sad face">😢</div>
+      <p class="quote">"Every 'No' breaks a tiny heart."</p>
+      <p class="sub" style="margin-bottom:0">— Me, probably right now</p>
+      <div class="btn-row">
+        <button class="btn btn-outline" id="sure-yes-btn" onclick="goFinal()">Yes, I'm sure 😤</button>
+        <button class="btn btn-pink"    id="sure-no-btn"  onclick="explodeNo()">No wait, I lied 💕</button>
+      </div>`;
+  }
+
+  function burstParticles(origin) {
+    const r = origin.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const colors = ['#ff4d8d','#ff80ab','#ff9900','#ff4d4d','#ffc2d9','#fff','#ffcc00'];
+
+    for (let i = 0; i < 30; i++) {
+      const dot = document.createElement('div');
+      const size = 5 + Math.random() * 9;
+      Object.assign(dot.style, {
+        position: 'fixed', borderRadius: '50%',
+        width: size + 'px', height: size + 'px',
+        background: colors[Math.random() * colors.length | 0],
+        left: cx + 'px', top: cy + 'px',
+        zIndex: 9999, pointerEvents: 'none'
+      });
+      document.body.appendChild(dot);
+
+      const angle = (Math.PI * 2 / 30) * i + Math.random() * .6;
+      const speed = 90 + Math.random() * 160;
+
+      dot.animate([
+        { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
+        { transform: `translate(calc(-50% + ${Math.cos(angle)*speed}px), calc(-50% + ${Math.sin(angle)*speed}px)) scale(0)`, opacity: 0 }
+      ], { duration: 500 + Math.random() * 280, easing: 'cubic-bezier(0,.9,.57,1)', fill: 'forwards' });
+
+      setTimeout(() => dot.remove(), 850);
+    }
+  }
+
+  /* ════════════════════════════════════════════════
+     PAGE 3 — Falling emoji rain
+  ════════════════════════════════════════════════ */
+  let rainDrops = [], rainActive = false;
+
+  function startRain() {
+    rainActive = true;
+    const emojis = ['💔','😔','🥀','😢','💧','😭','🫀'];
+    let count = 0;
+
+    function drop() {
+      if (!rainActive || count > 80) return;
+      count++;
+      const el = document.createElement('div');
+      el.style.cssText = `
+        position:fixed;top:-40px;
+        left:${Math.random()*100}vw;
+        font-size:${1 + Math.random() * 1.1}rem;
+        z-index:1;pointer-events:none;`;
+      el.textContent = emojis[Math.random() * emojis.length | 0];
+      document.body.appendChild(el);
+      rainDrops.push(el);
+
+      const dur = 3200 + Math.random() * 4000;
+      el.animate([
+        { transform: 'translateY(0) rotate(0deg)', opacity: .9 },
+        { transform: `translateY(115vh) rotate(${Math.random()>.5?200:-200}deg)`, opacity: 0 }
+      ], { duration: dur, easing: 'linear', fill: 'forwards' });
+
+      setTimeout(() => { el.remove(); rainDrops = rainDrops.filter(d => d !== el); }, dur);
+      setTimeout(drop, 160 + Math.random() * 280);
+    }
+    drop();
+  }
+
+  function stopRain() {
+    rainActive = false;
+    rainDrops.forEach(d => d.remove());
+    rainDrops = [];
+  }
+  </script>
+</body>
+</html>
